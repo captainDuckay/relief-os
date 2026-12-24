@@ -1,0 +1,46 @@
+name: CI
+
+on:
+  push:
+    branches: ['**']
+  workflow_dispatch:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+  packages: read
+
+jobs:
+  quality:
+    name: Quality gate
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: voidzero-dev/setup-vp@v1.23.1
+        with:
+          node-version: '24'
+          cache: true
+          registry-url: https://npm.pkg.github.com
+          scope: '@captainduckay'
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Install Playwright Chromium
+        run: vp exec playwright install --with-deps chromium
+
+      - name: Format, lint and type check
+        run: vp check
+
+      - name: Unit tests
+        run: vp run test --watch=false
+
+      - name: Story tests
+        run: vp test run
+
+      - name: Build
+        run: vp run build
