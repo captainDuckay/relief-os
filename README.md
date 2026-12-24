@@ -2,6 +2,8 @@
 
 A whole desktop in the browser, drawn in tiles with [Relief](https://github.com/captainDuckay/relief): windows, menu bar, dock, lock screen, notifications and the other desktop components working together.
 
+Open it at [captains-chest.com/relief/os](https://captains-chest.com/relief/os/).
+
 It is a demo of the components, not an operating system. Files, network and users are made up, and nothing leaves the page.
 
 ## Run it
@@ -47,3 +49,16 @@ npx ng build                      # production build
 ```ini
 //npm.pkg.github.com/:_authToken=YOUR_TOKEN
 ```
+
+## Hosting
+
+When the checks pass, CI deploys the build to the Cloudflare Pages project `relief-os`. Every branch gets a preview at `<branch>.relief-os.pages.dev/relief/os/`. On `main`, the proxy Worker in [`deploy/proxy`](deploy/proxy) serves the production deployment at [captains-chest.com/relief/os](https://captains-chest.com/relief/os/). Its route is more specific than the one of [Relief](https://github.com/captainDuckay/relief) at `/relief`, so it wins.
+
+It needs what Relief needs in the settings of the repository:
+
+- Variable `CLOUDFLARE_ACCOUNT_ID`: the Cloudflare account ID. Without it, deployment is skipped.
+- Secret `CLOUDFLARE_API_TOKEN`: an API token with **Account › Cloudflare Pages: Edit**, **Account › Workers Scripts: Edit** and **Zone › Workers Routes: Edit** on `captains-chest.com`.
+
+## Licence
+
+[MIT](LICENSE)
