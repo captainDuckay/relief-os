@@ -70,7 +70,11 @@ jobs:
     env:
       PROJECT_NAME: ${{ vars.CLOUDFLARE_PAGES_PROJECT || 'relief-os' }}
     steps:
+      # Without package.json: the action would install the whole project next to Wrangler.
       - uses: actions/checkout@v7
+        with:
+          sparse-checkout: /deploy/
+          sparse-checkout-cone-mode: false
 
       - uses: actions/download-artifact@v8
         with:
